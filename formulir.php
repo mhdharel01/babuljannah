@@ -55,10 +55,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $gelombang_aktif && $gelombang_stat
         // ========================================================
         // 2. CEK DUPLIKASI DATA (ANTI-SPAM & ANTI-DUPLICATE SYSTEM)
         // ========================================================
+        // Boleh mendaftar ulang di gelombang berikutnya jika pendaftaran sebelumnya berstatus 'Tidak Lulus'.
+        // Tetap blokir jika: di gelombang yang sama, atau status sebelumnya bukan 'Tidak Lulus' (Lulus / Belum Seleksi).
         $existing = false;
         if (!empty($nik_santri)) {
-            $stmt_cek = $db->prepare("SELECT id, no_registrasi, nama_santri, wa_ayah, status_pembayaran FROM pendaftaran WHERE nik_santri = :nik LIMIT 1");
-            $stmt_cek->execute(['nik' => $nik_santri]);
+            $stmt_cek = $db->prepare("SELECT id, no_registrasi, nama_santri, wa_ayah, status_pembayaran FROM pendaftaran WHERE nik_santri = :nik AND (gelombang_id = :gid OR status_seleksi != 'Tidak Lulus') ORDER BY id DESC LIMIT 1");
+            $stmt_cek->execute(['nik' => $nik_santri, 'gid' => $gelombang_id]);
             $existing = $stmt_cek->fetch();
         }
 
