@@ -1,10 +1,12 @@
 <?php
 // index.php
 require_once 'config/db.php';
-$page_title = 'Beranda - Pondok Pesantren Babul Jannah';
-$meta_desc = 'Pondok Pesantren Babul Jannah adalah lembaga pendidikan Islam terpadu di Dumai yang menggabungkan kurikulum formal dan diniyah.';
-require_once 'includes/header.php';
 
+// Advertise agent-readable resources via RFC 8288 Link headers & Vary: Accept
+if (!headers_sent()) {
+    header('Vary: Accept');
+    header('Link: </llms.txt>; rel="alternate"; type="text/plain"; title="LLMs.txt", </index.php?format=markdown>; rel="alternate"; type="text/markdown"; title="Markdown representation", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"; title="MCP Server Card"', false);
+}
 
 // Ambil gelombang pendaftaran yang aktif (sedang buka atau akan buka)
 $gelombang_aktif_list = [];
@@ -48,6 +50,73 @@ try {
 
 // Ambil tahun ajaran aktif secara dinamis dari gelombang
 $tahun_ajaran_aktif = get_tahun_ajaran_aktif();
+
+// Content Negotiation: Serve Markdown when an agent requests Accept: text/markdown
+$accept_header = $_SERVER['HTTP_ACCEPT'] ?? '';
+$wants_markdown = (stripos($accept_header, 'text/markdown') !== false) || (($_GET['format'] ?? '') === 'markdown');
+if ($wants_markdown) {
+    if (!headers_sent()) {
+        header('Content-Type: text/markdown; charset=utf-8');
+    }
+    echo "# Pondok Pesantren Babul Jannah - Dumai\n\n";
+    echo "> Penerimaan Santri Baru (PSB) T.A {$tahun_ajaran_aktif} — Membentuk Generasi Qur'ani, Berilmu, Berakhlak Mulia, dan Berprestasi.\n\n";
+    echo "Pondok Pesantren Terpadu di Kota Dumai, Riau yang mengintegrasikan Kurikulum Pesantren (Tahfidz Al-Qur'an 30 Juz & Diniyah) dengan Pendidikan Formal (SMP IT Terakreditasi A & SMA IT Resmi).\n\n";
+
+    echo "## Program Pendidikan\n";
+    echo "- **SMP IT Babul Jannah** (Terakreditasi A): https://ponpesbabuljannah.com/smp.php\n";
+    echo "- **SMA IT Babul Jannah**: https://ponpesbabuljannah.com/sma.php\n";
+    echo "- **Takhasus Al-Qur'an & Diniyah**: https://ponpesbabuljannah.com/takhasus.php\n\n";
+
+    echo "## Gelombang Pendaftaran Aktif\n";
+    if (!empty($gelombang_aktif_list)) {
+        foreach ($gelombang_aktif_list as $g) {
+            echo "- **{$g['nama_gelombang']} ({$g['tahun_ajaran']})** — Jenjang: {$g['jenjang_dibuka']} | Pendaftaran: {$g['tgl_buka']} s/d {$g['tgl_tutup']} | Ujian: {$g['tgl_ujian']} | Pengumuman: {$g['tgl_pengumuman']}\n";
+        }
+    } else {
+        echo "- Silakan hubungi panitia PSB untuk informasi jadwal gelombang terbaru.\n";
+    }
+    echo "\n";
+
+    echo "## Biaya Pendaftaran & Pendidikan\n";
+    echo "- **Biaya Formulir & Tes Seleksi**: " . format_rupiah($biaya_tes_global) . "\n";
+    foreach ($master_biaya_list as $mb) {
+        echo "- **{$mb['jenjang']}**: Uang Pangkal " . format_rupiah($mb['uang_pangkal']) . ", Seragam " . format_rupiah($mb['seragam']) . ", Kegiatan " . format_rupiah($mb['kegiatan']) . ", SPP Bulanan " . format_rupiah($mb['spp_bulanan']) . "\n";
+    }
+    echo "\n";
+
+    if (!empty($latest_news)) {
+        echo "## Berita Terbaru\n";
+        foreach ($latest_news as $n) {
+            $slug = function_exists('create_slug') ? create_slug($n['judul']) : '';
+            echo "- [{$n['judul']}](https://ponpesbabuljannah.com/berita/{$n['id']}-{$slug})\n";
+        }
+        echo "\n";
+    }
+
+    echo "## Pertanyaan Umum (FAQ)\n";
+    echo "- **Bolehkah membawa HP?** Tidak diperkenankan membawa HP/Smartphone; pondok menyediakan layanan telepon asrama dan jadwal video call rutin.\n";
+    echo "- **Jadwal penjengukan?** 1 kali sebulan pada hari Ahad minggu ke-2 atau ke-4.\n";
+    echo "- **Program beasiswa?** Tersedia Beasiswa Tahfizh (minimal 5 Juz mutqin) dan beasiswa yatim/dhuafa berprestasi.\n";
+    echo "- **Penanganan medis?** Tersedia Poskestren 24 jam dan rujukan ke RS/Puskesmas terdekat.\n";
+    echo "- **Angsuran uang pangkal?** Dapat diangsur maksimal 3 kali selama semester pertama.\n";
+    echo "- **Materi ujian seleksi?** Tes akademis dasar (Matematika & Bahasa Inggris), membaca Al-Qur'an, hafalan surat pendek, dan wawancara.\n\n";
+
+    echo "## Tautan Penting & Kontak\n";
+    echo "- [Tentang Kami & Profil](https://ponpesbabuljannah.com/profil.php)\n";
+    echo "- [Formulir Pendaftaran Online](https://ponpesbabuljannah.com/formulir.php)\n";
+    echo "- [Cek Status & Kelulusan](https://ponpesbabuljannah.com/status.php)\n";
+    echo "- [Kontak Kami](https://ponpesbabuljannah.com/kontak.php)\n";
+    echo "- [Syarat, Ketentuan & Kebijakan Privasi](https://ponpesbabuljannah.com/syarat-ketentuan.php)\n";
+    echo "- WhatsApp Panitia PSB: +6281170789988\n";
+    echo "- Email: pondokpesantrenbabuljannah2023@gmail.com\n";
+    echo "- Alamat Putra: Jl. Sidorejo No.02, Ratu Sima, Dumai Selatan, Kota Dumai, Riau\n";
+    echo "- Alamat Putri: Jl. Sidorejo No.22, Ratu Sima, Dumai Selatan, Kota Dumai, Riau\n";
+    exit();
+}
+
+$page_title = 'Beranda - Pondok Pesantren Babul Jannah';
+$meta_desc = 'Pondok Pesantren Babul Jannah adalah lembaga pendidikan Islam terpadu di Dumai yang menggabungkan kurikulum formal dan diniyah.';
+require_once 'includes/header.php';
 ?>
 
 <!-- Hero Premium Split Layout Section -->
@@ -874,7 +943,100 @@ $tahun_ajaran_aktif = get_tahun_ajaran_aktif();
     </div>
 </section>
 
+<?php
+$homepage_schema_graph = [
+    [
+        '@type' => 'FAQPage',
+        'mainEntity' => [
+            [
+                '@type' => 'Question',
+                'name' => 'Apakah santri baru diperbolehkan membawa HP/Smartphone ke asrama?',
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => 'Demi menjaga fokus menghafal Al-Qur\'an dan kegiatan belajar mengajar, santri tidak diperkenankan membawa HP/Smartphone. Pondok menyediakan layanan telepon umum asrama dan jadwal komunikasi video call rutin bersama wali santri melalui pengurus kepondokan.'
+                ]
+            ],
+            [
+                '@type' => 'Question',
+                'name' => 'Bagaimana jadwal dan ketentuan penjengukan santri oleh orang tua?',
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => 'Penjengukan santri dijadwalkan secara rutin 1 kali dalam sebulan pada hari Ahad minggu ke-2 atau ke-4 (sesuai kalender akademik). Wali santri diwajibkan membawa kartu wali santri dan mematuhi adab kunjung pondok.'
+                ]
+            ],
+            [
+                '@type' => 'Question',
+                'name' => 'Apakah tersedia program beasiswa bagi santri berprestasi atau hafidz?',
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => 'Pondok Pesantren Babul Jannah menyediakan program Beasiswa Tahfizh (gratis SPP bagi santri yang sudah memiliki hafalan minimal 5 Juz dengan tajwid mutqin) serta beasiswa bagi santri yatim/dhuafa yang berprestasi akademik tinggi.'
+                ]
+            ],
+            [
+                '@type' => 'Question',
+                'name' => 'Bagaimana penanganan medis jika ada santri yang sakit di asrama?',
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => 'Pondok memiliki Poskestren (Pos Kesehatan Pesantren) yang dijaga oleh perawat/tenaga medis 24 jam. Jika santri membutuhkan penanganan lanjutan, pengurus akan segera merujuk ke RS/Puskesmas terdekat dan langsung menghubungi orang tua/wali santri.'
+                ]
+            ],
+            [
+                '@type' => 'Question',
+                'name' => 'Apakah uang pangkal pendaftaran masuk bisa diangsur?',
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => 'Ya, uang pangkal investasi awal bagi calon santri yang dinyatakan Lulus Seleksi dapat diangsur maksimal 3 kali selama semester pertama berjalan dengan surat komitmen kesanggupan.'
+                ]
+            ],
+            [
+                '@type' => 'Question',
+                'name' => 'Apa saja materi dalam ujian seleksi masuk?',
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => 'Materi ujian seleksi masuk meliputi Tes Akademis dasar secara tertulis (Matematika & Bahasa Inggris), Tes Membaca Al-Qur\'an (tajwid & kelancaran), Tes Hafalan Jangka Pendek (lisan), serta Wawancara Komitmen Orang Tua & Kepribadian Calon Santri.'
+                ]
+            ]
+        ]
+    ],
+    [
+        '@type' => 'Course',
+        'name' => 'SMP IT Babul Jannah (Terakreditasi A)',
+        'description' => 'Program pendidikan menengah pertama Islam terpadu berasrama dengan integrasi kurikulum nasional dan tahfidz Al-Qur\'an.',
+        'provider' => ['@id' => 'https://ponpesbabuljannah.com/#organization'],
+        'url' => 'https://ponpesbabuljannah.com/smp.php'
+    ],
+    [
+        '@type' => 'Course',
+        'name' => 'SMA IT Babul Jannah',
+        'description' => 'Program pendidikan menengah atas Islam terpadu berasrama dengan penguatan akademik, diniyah, dan persiapan perguruan tinggi.',
+        'provider' => ['@id' => 'https://ponpesbabuljannah.com/#organization'],
+        'url' => 'https://ponpesbabuljannah.com/sma.php'
+    ],
+    [
+        '@type' => 'Course',
+        'name' => 'Program Takhasus Al-Qur\'an & Diniyah',
+        'description' => 'Program intensif kepondokan untuk tahfidz Al-Qur\'an 30 Juz dan pendalaman ilmu syar\'i.',
+        'provider' => ['@id' => 'https://ponpesbabuljannah.com/#organization'],
+        'url' => 'https://ponpesbabuljannah.com/takhasus.php'
+    ]
+];
 
+if (!empty($latest_news)) {
+    foreach ($latest_news as $news_item) {
+        $news_slug = function_exists('create_slug') ? create_slug($news_item['judul']) : '';
+        $homepage_schema_graph[] = [
+            '@type' => 'NewsArticle',
+            'headline' => $news_item['judul'],
+            'datePublished' => !empty($news_item['created_at']) ? date('c', strtotime($news_item['created_at'])) : date('c'),
+            'url' => 'https://ponpesbabuljannah.com/berita/' . $news_item['id'] . '-' . $news_slug,
+            'publisher' => ['@id' => 'https://ponpesbabuljannah.com/#organization']
+        ];
+    }
+}
+?>
+<script type="application/ld+json">
+<?= json_encode(['@context' => 'https://schema.org', '@graph' => $homepage_schema_graph], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>
+</script>
 
 <?php
 require_once 'includes/footer.php';

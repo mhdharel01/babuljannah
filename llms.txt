@@ -1,0 +1,28 @@
+# Pondok Pesantren Babul Jannah
+
+> Pondok Pesantren Terpadu di Kota Dumai, Riau yang mengintegrasikan kurikulum pesantren (Tahfidz Al-Qur'an 30 Juz & Diniyah) dengan pendidikan formal SMP IT (Terakreditasi A) dan SMA IT.
+
+## Key Pages
+- [Beranda (Homepage)](https://ponpesbabuljannah.com/): Informasi utama penerimaan santri baru (PSB), jadwal gelombang, rincian biaya, fasilitas, dan FAQ.
+- [Beranda (Markdown)](https://ponpesbabuljannah.com/index.php?format=markdown): Versi Markdown ringkas untuk AI agent.
+- [Profil & Tentang Kami](https://ponpesbabuljannah.com/profil.php): Sejarah, visi misi, struktur pimpinan yayasan, dan program pendidikan.
+- [Formulir Pendaftaran Online](https://ponpesbabuljannah.com/formulir.php): Pendaftaran santri baru SMP IT, SMA IT, dan Kepondokan (Takhasus).
+- [Cek Status & Kelulusan](https://ponpesbabuljannah.com/status.php): Cek status pembayaran, unduh kartu ujian, unduh formulir, dan pengumuman hasil seleksi.
+- [Berita & Artikel](https://ponpesbabuljannah.com/berita.php): Informasi kegiatan, prestasi, dan pengumuman resmi pesantren.
+- [Kontak Kami](https://ponpesbabuljannah.com/kontak.php): Alamat kampus putra/putri, jam layanan PSB, email, dan WhatsApp resmi.
+- [Syarat, Ketentuan & Kebijakan Privasi](https://ponpesbabuljannah.com/syarat-ketentuan.php): Ketentuan pendaftaran santri baru dan kebijakan perlindungan data pribadi.
+
+## Educational Programs
+- [SMP IT Babul Jannah](https://ponpesbabuljannah.com/smp.php): Sekolah Menengah Pertama Islam Terpadu (Terakreditasi A) berasrama.
+- [SMA IT Babul Jannah](https://ponpesbabuljannah.com/sma.php): Sekolah Menengah Atas Islam Terpadu berasrama dengan persiapan PTN & Timur Tengah.
+- [Program Takhasus Al-Qur'an](https://ponpesbabuljannah.com/takhasus.php): Program intensif tahfidz Al-Qur'an 30 Juz dan kajian kitab diniyah.
+
+## Machine-Readable Endpoints
+- [MCP Server Card](https://ponpesbabuljannah.com/.well-known/mcp/server-card.json): SEP-1649 MCP server metadata.
+- [XML Sitemap](https://ponpesbabuljannah.com/sitemap.xml): Daftar URL publik.
+
+## Contact
+- WhatsApp Panitia PSB: +6281170789988 (https://wa.me/6281170789988)
+- Email: pondokpesantrenbabuljannah2023@gmail.com
+- Kampus Putra: Jl. Sidorejo No.02, Kel. Ratu Sima, Dumai Selatan, Kota Dumai, Riau
+- Kampus Putri: Jl. Sidorejo No.22, Kel. Ratu Sima, Dumai Selatan, Kota Dumai, Riau

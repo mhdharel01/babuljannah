@@ -44,10 +44,12 @@
                 <h3 class="text-sm font-extrabold text-white uppercase tracking-wider border-b border-gray-800 pb-2">Menu</h3>
                 <ul class="space-y-2.5 text-xs text-gray-400 font-medium">
                     <li><a href="index.php" class="hover:text-secondary hover:translate-x-1 inline-block transition duration-200">Beranda</a></li>
-                    <li><a href="profil.php" class="hover:text-secondary hover:translate-x-1 inline-block transition duration-200">Profil & Jenjang</a></li>
-                    <li><a href="berita.php" class="hover:text-secondary hover:translate-x-1 inline-block transition duration-200">Berita & Artikel</a></li>
+                    <li><a href="profil.php" class="hover:text-secondary hover:translate-x-1 inline-block transition duration-200">Tentang Kami &amp; Profil</a></li>
+                    <li><a href="berita.php" class="hover:text-secondary hover:translate-x-1 inline-block transition duration-200">Berita &amp; Artikel</a></li>
                     <li><a href="status.php" class="hover:text-secondary hover:translate-x-1 inline-block transition duration-200">Cek Status PSB</a></li>
                     <li><a href="daftar.php" class="hover:text-secondary hover:translate-x-1 inline-block transition duration-200">Form Pendaftaran</a></li>
+                    <li><a href="kontak.php" class="hover:text-secondary hover:translate-x-1 inline-block transition duration-200">Kontak Kami</a></li>
+                    <li><a href="syarat-ketentuan.php" class="hover:text-secondary hover:translate-x-1 inline-block transition duration-200">Syarat &amp; Ketentuan</a></li>
                 </ul>
             </div>
 
@@ -104,10 +106,14 @@
         <!-- Copyright Line -->
         <div class="max-w-7xl mx-auto border-t border-gray-800/80 mt-16 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-gray-550 font-medium">
             <p>&copy; <?php echo date('Y'); ?> Pondok Pesantren Babul Jannah. Hak Cipta Dilindungi.</p>
-            <div class="flex space-x-4 text-gray-500">
+            <div class="flex flex-wrap gap-x-4 gap-y-1 text-gray-500">
                 <a href="admin/login.php" class="hover:text-secondary transition">Login Panitia PSB</a>
                 <span>&bull;</span>
-                <a href="#" class="hover:text-secondary transition">Kebijakan Privasi</a>
+                <a href="kontak.php" class="hover:text-secondary transition">Kontak</a>
+                <span>&bull;</span>
+                <a href="syarat-ketentuan.php" class="hover:text-secondary transition">Syarat &amp; Ketentuan</a>
+                <span>&bull;</span>
+                <a href="syarat-ketentuan.php#privasi" class="hover:text-secondary transition">Kebijakan Privasi</a>
             </div>
         </div>
     </footer>
@@ -150,5 +156,75 @@
     
     <!-- Main JavaScript File -->
     <script src="assets/js/main.js" defer></script>
+
+    <!-- WebMCP Tool Registration for In-Browser AI Agents -->
+    <script>
+        (function registerBabulJannahWebMCP() {
+            if (typeof navigator === 'undefined' || !navigator.modelContext || typeof navigator.modelContext.registerTool !== 'function') {
+                return;
+            }
+            var register = function () {
+                try {
+                    navigator.modelContext.registerTool({
+                        name: 'get_admissions_info',
+                        description: 'Get Pondok Pesantren Babul Jannah Dumai admissions info, programs (SMP IT, SMA IT, Takhasus), bank account, and contact details.',
+                        inputSchema: {
+                            type: 'object',
+                            properties: {}
+                        },
+                        execute: async function () {
+                            return {
+                                content: [{
+                                    type: 'text',
+                                    text: JSON.stringify({
+                                        institution: 'Pondok Pesantren Babul Jannah',
+                                        city: 'Dumai, Riau, Indonesia',
+                                        programs: ['SMP IT (Terakreditasi A)', 'SMA IT', 'Takhasus Al-Qur\'an'],
+                                        registration_url: 'https://ponpesbabuljannah.com/formulir.php',
+                                        status_check_url: 'https://ponpesbabuljannah.com/status.php',
+                                        contact_whatsapp: '+6281170789988',
+                                        contact_email: 'pondokpesantrenbabuljannah2023@gmail.com'
+                                    })
+                                }]
+                            };
+                        }
+                    });
+
+                    navigator.modelContext.registerTool({
+                        name: 'check_registration_status',
+                        description: 'Open or build the PSB registration status check URL using registration number and parent WhatsApp number.',
+                        inputSchema: {
+                            type: 'object',
+                            properties: {
+                                no_reg: {
+                                    type: 'string',
+                                    description: 'Santri registration number, e.g. PPBJ-2026-001'
+                                },
+                                phone: {
+                                    type: 'string',
+                                    description: 'Parent WhatsApp number, e.g. 081234567890'
+                                }
+                            },
+                            required: ['no_reg', 'phone']
+                        },
+                        execute: async function (args) {
+                            var url = 'status.php?no_reg=' + encodeURIComponent(args.no_reg || '') + '&phone=' + encodeURIComponent(args.phone || '');
+                            return {
+                                content: [{
+                                    type: 'text',
+                                    text: JSON.stringify({ status_url: new URL(url, window.location.href).href })
+                                }]
+                            };
+                        }
+                    });
+                } catch (e) {}
+            };
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', register);
+            } else {
+                register();
+            }
+        })();
+    </script>
 </body>
 </html>

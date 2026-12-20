@@ -54,24 +54,70 @@ if (!function_exists('get_storage_url')) {
     <meta name="description" content="<?= $site_desc ?>">
     <link rel="canonical" href="<?= $canonical_url ?? $current_url ?>">
     
-    <!-- Schema.org EducationalOrganization -->
+    <!-- Schema.org Organization, EducationalOrganization & WebSite -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "EducationalOrganization",
-      "name": "Pondok Pesantren Babul Jannah",
-      "url": "https://ponpesbabuljannah.com/",
-      "logo": "https://ponpesbabuljannah.com/assets/images/DESAIG LOGO BABUL JANNAH.webp",
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "Jl. Sidorejo No.02 (Putra) / Jl. Sidorejo No.22 (Putri), Kel. Ratu Sima, Dumai Selatan",
-        "addressLocality": "Dumai",
-        "addressRegion": "Riau",
-        "addressCountry": "ID"
-      },
-      "telephone": "+6281170789988",
-      "sameAs": [
-        "https://instagram.com/ponpes_babuljannah"
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://ponpesbabuljannah.com/#organization",
+          "name": "Pondok Pesantren Babul Jannah",
+          "alternateName": "Ponpes Babul Jannah Dumai",
+          "url": "https://ponpesbabuljannah.com/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://ponpesbabuljannah.com/assets/images/DESAIG%20LOGO%20BABUL%20JANNAH.webp"
+          },
+          "description": "Pondok Pesantren Terpadu di Kota Dumai, Riau yang mengintegrasikan kurikulum pesantren (Tahfidz Al-Qur'an 30 Juz & Diniyah) dengan pendidikan formal SMP IT Terakreditasi A dan SMA IT.",
+          "email": "pondokpesantrenbabuljannah2023@gmail.com",
+          "telephone": "+6281170789988",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Jl. Sidorejo No.02 (Putra) / Jl. Sidorejo No.22 (Putri), Kel. Ratu Sima, Dumai Selatan",
+            "addressLocality": "Dumai",
+            "addressRegion": "Riau",
+            "postalCode": "28826",
+            "addressCountry": "ID"
+          },
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "telephone": "+6281170789988",
+            "contactType": "admissions",
+            "areaServed": "ID",
+            "availableLanguage": ["Indonesian", "Arabic", "English"]
+          },
+          "sameAs": [
+            "https://instagram.com/ponpes_babuljannah"
+          ]
+        },
+        {
+          "@type": "EducationalOrganization",
+          "@id": "https://ponpesbabuljannah.com/#school",
+          "name": "Pondok Pesantren Babul Jannah",
+          "url": "https://ponpesbabuljannah.com/",
+          "parentOrganization": {
+            "@id": "https://ponpesbabuljannah.com/#organization"
+          },
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Jl. Sidorejo No.02 (Putra) / Jl. Sidorejo No.22 (Putri), Kel. Ratu Sima, Dumai Selatan",
+            "addressLocality": "Dumai",
+            "addressRegion": "Riau",
+            "addressCountry": "ID"
+          },
+          "telephone": "+6281170789988"
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://ponpesbabuljannah.com/#website",
+          "url": "https://ponpesbabuljannah.com/",
+          "name": "Pondok Pesantren Babul Jannah - Dumai",
+          "inLanguage": "id-ID",
+          "publisher": {
+            "@id": "https://ponpesbabuljannah.com/#organization"
+          }
+        }
       ]
     }
     </script>

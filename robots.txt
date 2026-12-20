@@ -1,4 +1,5 @@
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Disallow: /admin/
 Disallow: /config/
 Disallow: /includes/
@@ -6,5 +7,6 @@ Disallow: /vendor/
 Disallow: /scratch/
 Allow: /assets/
 Allow: /uploads/
+Allow: /.well-known/
 
 Sitemap: https://ponpesbabuljannah.com/sitemap.xml

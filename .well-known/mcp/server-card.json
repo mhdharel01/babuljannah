@@ -1,0 +1,38 @@
+{
+  "serverInfo": {
+    "name": "ponpes-babul-jannah-psb",
+    "version": "1.0.0"
+  },
+  "name": "Pondok Pesantren Babul Jannah PSB",
+  "version": "1.0.0",
+  "description": "Official admissions (PSB), institutional profile, and registration information server for Pondok Pesantren Babul Jannah Dumai.",
+  "endpoint": "https://ponpesbabuljannah.com/mcp.php",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://ponpesbabuljannah.com/mcp.php"
+  },
+  "documentationUrl": "https://ponpesbabuljannah.com/llms.txt",
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "resources": {
+      "subscribe": false,
+      "listChanged": false
+    }
+  },
+  "tools": [
+    {
+      "name": "get_psb_info",
+      "description": "Get Pondok Pesantren Babul Jannah admissions info, programs (SMP IT, SMA IT, Takhasus), fees, and contact details."
+    },
+    {
+      "name": "get_active_waves",
+      "description": "List active PSB registration waves (gelombang) and schedules."
+    },
+    {
+      "name": "get_latest_news",
+      "description": "Get latest news and announcements from Pondok Pesantren Babul Jannah."
+    }
+  ]
+}
