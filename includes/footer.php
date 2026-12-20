@@ -44,12 +44,12 @@
                 <h3 class="text-sm font-extrabold text-white uppercase tracking-wider border-b border-gray-800 pb-2">Menu</h3>
                 <ul class="space-y-2.5 text-xs text-gray-400 font-medium">
                     <li><a href="index.php" class="hover:text-secondary hover:translate-x-1 inline-block transition duration-200">Beranda</a></li>
-                    <li><a href="profil.php" class="hover:text-secondary hover:translate-x-1 inline-block transition duration-200">Tentang Kami &amp; Profil</a></li>
+                    <li><a href="about" class="hover:text-secondary hover:translate-x-1 inline-block transition duration-200">Tentang Kami (About)</a></li>
                     <li><a href="berita.php" class="hover:text-secondary hover:translate-x-1 inline-block transition duration-200">Berita &amp; Artikel</a></li>
                     <li><a href="status.php" class="hover:text-secondary hover:translate-x-1 inline-block transition duration-200">Cek Status PSB</a></li>
                     <li><a href="daftar.php" class="hover:text-secondary hover:translate-x-1 inline-block transition duration-200">Form Pendaftaran</a></li>
-                    <li><a href="kontak.php" class="hover:text-secondary hover:translate-x-1 inline-block transition duration-200">Kontak Kami</a></li>
-                    <li><a href="syarat-ketentuan.php" class="hover:text-secondary hover:translate-x-1 inline-block transition duration-200">Syarat &amp; Ketentuan</a></li>
+                    <li><a href="contact" class="hover:text-secondary hover:translate-x-1 inline-block transition duration-200">Kontak Kami (Contact)</a></li>
+                    <li><a href="terms" class="hover:text-secondary hover:translate-x-1 inline-block transition duration-200">Syarat &amp; Ketentuan (Terms)</a></li>
                 </ul>
             </div>
 
@@ -70,6 +70,14 @@
                             <span>Tutup Layanan</span>
                         </div>
                     </div>
+                    <form action="status.php" method="GET" toolname="check_registration_status" tooldescription="Check santri admission and payment status using registration number and parent WhatsApp number." class="pt-1 space-y-2">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-gray-300">Cek Cepat Status PSB</span>
+                        <div class="flex gap-1.5">
+                            <input type="text" name="no_reg" required placeholder="No. Reg (PPBJ-...)" aria-label="Nomor Registrasi" class="w-1/2 bg-gray-900/70 border border-gray-700 rounded-lg px-2.5 py-1.5 text-[11px] text-white placeholder-gray-500 focus:outline-none focus:border-secondary">
+                            <input type="text" name="phone" required placeholder="No. WA Wali" aria-label="Nomor WhatsApp Orang Tua" class="w-1/2 bg-gray-900/70 border border-gray-700 rounded-lg px-2.5 py-1.5 text-[11px] text-white placeholder-gray-500 focus:outline-none focus:border-secondary">
+                        </div>
+                        <button type="submit" class="w-full bg-secondary hover:bg-secondary/90 text-white font-bold py-1.5 rounded-lg text-[11px] transition">Periksa Status</button>
+                    </form>
                 </div>
             </div>
 
@@ -109,11 +117,13 @@
             <div class="flex flex-wrap gap-x-4 gap-y-1 text-gray-500">
                 <a href="admin/login.php" class="hover:text-secondary transition">Login Panitia PSB</a>
                 <span>&bull;</span>
-                <a href="kontak.php" class="hover:text-secondary transition">Kontak</a>
+                <a href="about" class="hover:text-secondary transition">About</a>
                 <span>&bull;</span>
-                <a href="syarat-ketentuan.php" class="hover:text-secondary transition">Syarat &amp; Ketentuan</a>
+                <a href="contact" class="hover:text-secondary transition">Contact</a>
                 <span>&bull;</span>
-                <a href="syarat-ketentuan.php#privasi" class="hover:text-secondary transition">Kebijakan Privasi</a>
+                <a href="terms" class="hover:text-secondary transition">Terms</a>
+                <span>&bull;</span>
+                <a href="privacy" class="hover:text-secondary transition">Privacy Policy</a>
             </div>
         </div>
     </footer>
