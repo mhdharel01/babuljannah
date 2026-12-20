@@ -170,10 +170,13 @@
     <!-- WebMCP Tool Registration for In-Browser AI Agents -->
     <script>
         (function registerBabulJannahWebMCP() {
-            if (typeof navigator === 'undefined' || !navigator.modelContext || typeof navigator.modelContext.registerTool !== 'function') {
-                return;
-            }
+            var registered = false;
             var register = function () {
+                if (registered) return;
+                if (typeof navigator === 'undefined' || !navigator.modelContext || typeof navigator.modelContext.registerTool !== 'function') {
+                    return;
+                }
+                registered = true;
                 try {
                     navigator.modelContext.registerTool({
                         name: 'get_admissions_info',
@@ -229,11 +232,11 @@
                     });
                 } catch (e) {}
             };
+            register();
             if (document.readyState === 'loading') {
                 document.addEventListener('DOMContentLoaded', register);
-            } else {
-                register();
             }
+            window.addEventListener('load', register);
         })();
     </script>
 </body>
