@@ -8,22 +8,72 @@ if (isset($_SESSION['admin_logged']) && $_SESSION['admin_logged'] === true) {
     exit();
 }
 
+// Helper ambil IP client asli (mendukung proxy/CDN)
+function get_client_ip_login() {
+    if (!empty($_SERVER['HTTP_CF_CONNECTING_IP'])) return $_SERVER['HTTP_CF_CONNECTING_IP'];
+    if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+        $parts = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
+        return trim($parts[0]);
+    }
+    return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+}
+
 $error = '';
 $max_attempts = 5;
 $lockout_seconds = 300; // 5 menit
-$attempts = (int)($_SESSION['login_attempts'] ?? 0);
-$lock_until = (int)($_SESSION['login_lock_until'] ?? 0);
+$client_ip = get_client_ip_login();
+$now = time();
+
+// Pastikan tabel login_attempts tersedia (rate limit berbasis IP di database, anti-bypass cookie/incognito)
+try {
+    $db->exec("CREATE TABLE IF NOT EXISTS login_attempts (
+        ip_address VARCHAR(64) PRIMARY KEY,
+        attempts INT NOT NULL DEFAULT 0,
+        lock_until INT NOT NULL DEFAULT 0,
+        updated_at INT NOT NULL DEFAULT 0
+    )");
+    $stmt_rl = $db->prepare("SELECT attempts, lock_until FROM login_attempts WHERE ip_address = :ip LIMIT 1");
+    $stmt_rl->execute(['ip' => $client_ip]);
+    $rl_row = $stmt_rl->fetch();
+    $attempts = (int)($rl_row['attempts'] ?? ($_SESSION['login_attempts'] ?? 0));
+    $lock_until = (int)($rl_row['lock_until'] ?? ($_SESSION['login_lock_until'] ?? 0));
+} catch (Throwable $e) {
+    $attempts = (int)($_SESSION['login_attempts'] ?? 0);
+    $lock_until = (int)($_SESSION['login_lock_until'] ?? 0);
+}
+
+$record_failed_attempt = function() use ($db, $client_ip, $max_attempts, $lockout_seconds, &$attempts, &$lock_until) {
+    $attempts++;
+    $now_t = time();
+    if ($attempts >= $max_attempts) {
+        $lock_until = $now_t + $lockout_seconds;
+    }
+    $_SESSION['login_attempts'] = $attempts;
+    $_SESSION['login_lock_until'] = $lock_until;
+    try {
+        $stmt_up = $db->prepare("INSERT INTO login_attempts (ip_address, attempts, lock_until, updated_at) VALUES (:ip, :att, :lu, :upd) ON DUPLICATE KEY UPDATE attempts = VALUES(attempts), lock_until = VALUES(lock_until), updated_at = VALUES(updated_at)");
+        $stmt_up->execute(['ip' => $client_ip, 'att' => $attempts, 'lu' => $lock_until, 'upd' => $now_t]);
+    } catch (Throwable $e) {}
+};
+
+$reset_attempts = function() use ($db, $client_ip, &$attempts, &$lock_until) {
+    $attempts = 0;
+    $lock_until = 0;
+    unset($_SESSION['login_attempts'], $_SESSION['login_lock_until']);
+    try {
+        $stmt_del = $db->prepare("DELETE FROM login_attempts WHERE ip_address = :ip");
+        $stmt_del->execute(['ip' => $client_ip]);
+    } catch (Throwable $e) {}
+};
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $now = time();
     if ($lock_until > $now) {
+        http_response_code(429);
         $sisa_menit = ceil(($lock_until - $now) / 60);
-        $error = "Terlalu banyak percobaan login gagal. Silakan coba kembali dalam {$sisa_menit} menit.";
+        $error = "Terlalu banyak percobaan login gagal. Akses login dikunci sementara selama {$sisa_menit} menit.";
     } else {
         if ($lock_until > 0 && $lock_until <= $now) {
-            $_SESSION['login_attempts'] = 0;
-            $_SESSION['login_lock_until'] = 0;
-            $attempts = 0;
+            $reset_attempts();
         }
 
         $username = sanitize($_POST['username'] ?? '');
@@ -33,7 +83,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
             $error = "Sesi telah berakhir atau token tidak valid. Silakan muat ulang halaman.";
         } elseif (!isset($_SESSION['captcha_answer']) || $captcha !== (string)$_SESSION['captcha_answer']) {
-            $error = "Jawaban perhitungan salah. Silakan coba lagi.";
+            $record_failed_attempt();
+            if ($attempts >= $max_attempts) {
+                http_response_code(429);
+                $error = "Terlalu banyak percobaan login gagal (5x). Akses login dikunci selama 5 menit.";
+            } else {
+                $sisa = $max_attempts - $attempts;
+                $error = "Jawaban perhitungan salah. (Sisa percobaan: {$sisa}x)";
+            }
         } elseif (!empty($username) && !empty($password)) {
             try {
                 $stmt = $db->prepare("SELECT * FROM users WHERE username = :username LIMIT 1");
@@ -42,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 if ($user && password_verify($password, $user['password'])) {
                     // Reset rate limit & regenerasi session ID untuk cegah session fixation
-                    unset($_SESSION['login_attempts'], $_SESSION['login_lock_until']);
+                    $reset_attempts();
                     session_regenerate_id(true);
 
                     // Set Session
@@ -55,10 +112,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     header("Location: dashboard.php");
                     exit();
                 } else {
-                    $attempts++;
-                    $_SESSION['login_attempts'] = $attempts;
+                    $record_failed_attempt();
                     if ($attempts >= $max_attempts) {
-                        $_SESSION['login_lock_until'] = time() + $lockout_seconds;
+                        http_response_code(429);
                         $error = "Username atau password salah 5 kali. Login dikunci sementara selama 5 menit.";
                     } else {
                         $sisa = $max_attempts - $attempts;
@@ -72,6 +128,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = "Silakan isi semua field.";
         }
     }
+} elseif ($lock_until > $now) {
+    $sisa_menit = ceil(($lock_until - $now) / 60);
+    $error = "Terlalu banyak percobaan login gagal. Akses login dikunci sementara selama {$sisa_menit} menit.";
 }
 
 // Generate Captcha Baru
