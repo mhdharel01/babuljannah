@@ -279,10 +279,10 @@ $tahun_ajaran_aktif = get_tahun_ajaran_aktif();
                 <div class="relative group w-full max-w-sm">
                     <div class="absolute -inset-2 bg-gradient-to-r from-secondary to-primary rounded-3xl blur opacity-25 group-hover:opacity-45 transition duration-500"></div>
                     <div class="relative bg-white p-3 rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
-                        <img src="assets/images/pimpinan.webp" alt="H. Sutriono" loading="lazy" class="w-full h-[380px] object-cover rounded-2xl">
+                        <img src="assets/images/pimpinan1.webp" alt="H. Sutriono" loading="lazy" class="w-full h-[380px] object-cover rounded-2xl">
                         <div class="absolute bottom-6 left-6 right-6 bg-primary/95 backdrop-blur-sm p-4 rounded-xl border border-white border-opacity-10 text-white text-center">
-                            <h4 class="font-extrabold text-sm tracking-wide">H. Sutriono</h4>
-                            <p class="text-[9px] text-gray-300 font-bold uppercase tracking-wider mt-0.5">Pimpinan Pondok Pesantren</p>
+                            <h4 class="font-extrabold text-sm tracking-wide">H. Sutriono, A.Md</h4>
+                            <p class="text-[9px] text-gray-300 font-bold uppercase tracking-wider mt-0.5">KETUA YAYASAN PONDOK PESANTREN</p>
                         </div>
                     </div>
                 </div>

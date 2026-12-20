@@ -147,8 +147,8 @@ require_once 'includes/header.php';
                     <div class="w-16 h-16 rounded-full bg-gray-200 overflow-hidden mb-3 border-2 border-secondary/50">
                         <img src="assets/images/pimpinan.webp" alt="H. Sutriono" class="w-full h-full object-cover">
                     </div>
-                    <h4 class="font-extrabold text-primary text-sm">H. Sutriono</h4>
-                    <p class="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Pendiri & Pimpinan Yayasan</p>
+                    <h4 class="font-extrabold text-primary text-sm">H. Sutriono, A.Md</h4>
+                    <p class="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Ketua Yayasan</p>
                 </div>
             </div>
         </div>
@@ -558,10 +558,10 @@ if (!function_exists('get_public_prestasi_meta')) {
                 </div>
                 <div class="space-y-1">
                     <h4 class="font-extrabold text-primary text-sm">AL MUHRIGA H, S.Pd</h4>
-                    <span class="text-[9px] text-secondary font-bold uppercase tracking-wider block">Kepala Sekolah SMP IT</span>
+                    <span class="text-[9px] text-secondary font-bold uppercase tracking-wider block">Kepala Sekolah SMA IT</span>
                 </div>
                 <p class="text-[11px] text-gray-500 leading-relaxed font-normal">
-                    Berkomitmen dalam mengelola pendidikan formal SMP IT, memastikan standar mutu kurikulum berjalan optimal dengan pembinaan karakter dan kedisiplinan.
+                    Berkomitmen dalam mengelola pendidikan formal SMA IT, memastikan standar mutu kurikulum berjalan optimal dengan pembinaan karakter dan kedisiplinan.
                 </p>
             </div>
 
@@ -572,10 +572,10 @@ if (!function_exists('get_public_prestasi_meta')) {
                 </div>
                 <div class="space-y-1">
                     <h4 class="font-extrabold text-primary text-sm">DWI NUGROHO PUTRI, S.Pd., Gr</h4>
-                    <span class="text-[9px] text-secondary font-bold uppercase tracking-wider block">Kepala Sekolah SMA IT</span>
+                    <span class="text-[9px] text-secondary font-bold uppercase tracking-wider block">Kepala Sekolah SMP IT</span>
                 </div>
                 <p class="text-[11px] text-gray-500 leading-relaxed font-normal">
-                    Bertanggung jawab penuh atas pengelolaan pendidikan formal tingkat SMA IT, memantau kualitas pengajaran akademik dan integrasi nilai-nilai keislaman.
+                    Bertanggung jawab penuh atas pengelolaan pendidikan formal tingkat SMP IT, memantau kualitas pengajaran akademik dan integrasi nilai-nilai keislaman.
                 </p>
             </div>
         </div>
