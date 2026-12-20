@@ -1,5 +1,10 @@
 <?php
-// setup_webhook.php
+// setup_webhook.php (Hanya Superadmin)
+require_once __DIR__ . '/config/db.php';
+if (!isset($_SESSION['admin_logged']) || $_SESSION['admin_logged'] !== true || ($_SESSION['admin_role'] ?? '') !== 'superadmin') {
+    http_response_code(403);
+    die('Akses ditolak. Hanya Superadmin yang dapat menjalankan setup webhook.');
+}
 require_once 'config/telegram.php';
 
 // PERHATIAN: Ganti domain ini dengan domain asli Niagahoster Anda

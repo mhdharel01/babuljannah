@@ -1,5 +1,11 @@
 <?php
-// cek_error.php - Diagnosa Lengkap Server Live
+// cek_error.php - Diagnosa Lengkap Server Live (Hanya Superadmin)
+require_once __DIR__ . '/config/db.php';
+if (!isset($_SESSION['admin_logged']) || $_SESSION['admin_logged'] !== true || ($_SESSION['admin_role'] ?? '') !== 'superadmin') {
+    http_response_code(403);
+    die('Akses ditolak. Hanya Superadmin yang dapat membuka halaman diagnosa.');
+}
+
 header('Content-Type: text/html; charset=utf-8');
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);

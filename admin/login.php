@@ -9,40 +9,68 @@ if (isset($_SESSION['admin_logged']) && $_SESSION['admin_logged'] === true) {
 }
 
 $error = '';
+$max_attempts = 5;
+$lockout_seconds = 300; // 5 menit
+$attempts = (int)($_SESSION['login_attempts'] ?? 0);
+$lock_until = (int)($_SESSION['login_lock_until'] ?? 0);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = sanitize($_POST['username'] ?? '');
-    $password = sanitize($_POST['password'] ?? '');
-    $captcha = sanitize($_POST['captcha'] ?? '');
-    
-    if (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
-        $error = "Sesi telah berakhir atau token tidak valid. Silakan muat ulang halaman.";
-    } elseif (!isset($_SESSION['captcha_answer']) || $captcha !== (string)$_SESSION['captcha_answer']) {
-        $error = "Jawaban perhitungan salah. Silakan coba lagi.";
-    } elseif (!empty($username) && !empty($password)) {
-        try {
-            $stmt = $db->prepare("SELECT * FROM users WHERE username = :username LIMIT 1");
-            $stmt->execute(['username' => $username]);
-            $user = $stmt->fetch();
-            
-            if ($user && password_verify($password, $user['password'])) {
-                // Set Session
-                $_SESSION['admin_logged'] = true;
-                $_SESSION['admin_id'] = $user['id'];
-                $_SESSION['admin_username'] = $user['username'];
-                $_SESSION['admin_nama'] = $user['nama_lengkap'];
-                $_SESSION['admin_role'] = $user['role'];
-                
-                header("Location: dashboard.php");
-                exit();
-            } else {
-                $error = "Username atau password salah.";
-            }
-        } catch (PDOException $e) {
-            $error = "Terjadi kesalahan database: " . $e->getMessage();
-        }
+    $now = time();
+    if ($lock_until > $now) {
+        $sisa_menit = ceil(($lock_until - $now) / 60);
+        $error = "Terlalu banyak percobaan login gagal. Silakan coba kembali dalam {$sisa_menit} menit.";
     } else {
-        $error = "Silakan isi semua field.";
+        if ($lock_until > 0 && $lock_until <= $now) {
+            $_SESSION['login_attempts'] = 0;
+            $_SESSION['login_lock_until'] = 0;
+            $attempts = 0;
+        }
+
+        $username = sanitize($_POST['username'] ?? '');
+        $password = sanitize($_POST['password'] ?? '');
+        $captcha = sanitize($_POST['captcha'] ?? '');
+        
+        if (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
+            $error = "Sesi telah berakhir atau token tidak valid. Silakan muat ulang halaman.";
+        } elseif (!isset($_SESSION['captcha_answer']) || $captcha !== (string)$_SESSION['captcha_answer']) {
+            $error = "Jawaban perhitungan salah. Silakan coba lagi.";
+        } elseif (!empty($username) && !empty($password)) {
+            try {
+                $stmt = $db->prepare("SELECT * FROM users WHERE username = :username LIMIT 1");
+                $stmt->execute(['username' => $username]);
+                $user = $stmt->fetch();
+                
+                if ($user && password_verify($password, $user['password'])) {
+                    // Reset rate limit & regenerasi session ID untuk cegah session fixation
+                    unset($_SESSION['login_attempts'], $_SESSION['login_lock_until']);
+                    session_regenerate_id(true);
+
+                    // Set Session
+                    $_SESSION['admin_logged'] = true;
+                    $_SESSION['admin_id'] = $user['id'];
+                    $_SESSION['admin_username'] = $user['username'];
+                    $_SESSION['admin_nama'] = $user['nama_lengkap'];
+                    $_SESSION['admin_role'] = $user['role'];
+                    
+                    header("Location: dashboard.php");
+                    exit();
+                } else {
+                    $attempts++;
+                    $_SESSION['login_attempts'] = $attempts;
+                    if ($attempts >= $max_attempts) {
+                        $_SESSION['login_lock_until'] = time() + $lockout_seconds;
+                        $error = "Username atau password salah 5 kali. Login dikunci sementara selama 5 menit.";
+                    } else {
+                        $sisa = $max_attempts - $attempts;
+                        $error = "Username atau password salah. (Sisa percobaan: {$sisa}x)";
+                    }
+                }
+            } catch (PDOException $e) {
+                $error = "Terjadi kesalahan database: " . $e->getMessage();
+            }
+        } else {
+            $error = "Silakan isi semua field.";
+        }
     }
 }
 

@@ -3,10 +3,16 @@
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/sitemap_generator.php';
 
-// Proteksi akses admin
+// Proteksi akses admin + RBAC
 if (!isset($_SESSION['admin_logged']) || $_SESSION['admin_logged'] !== true) {
     header("Location: login.php");
     exit();
+}
+
+$admin_role = $_SESSION['admin_role'] ?? 'panitia';
+if (!in_array($admin_role, ['superadmin', 'humas'])) {
+    http_response_code(403);
+    die("Akses Ditolak. Halaman ini hanya dapat diakses oleh Superadmin atau Humas.");
 }
 
 $error = '';
@@ -24,10 +30,17 @@ if (!function_exists('estimasi_baca')) {
 
 // 1. Tangani Aksi Tambah & Edit Berita
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['action'])) {
-    if ($_POST['action'] === 'add_berita' || $_POST['action'] === 'edit_berita') {
+    if (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
+        $error = "Token keamanan tidak valid atau telah kedaluwarsa. Silakan muat ulang halaman.";
+    } elseif ($_POST['action'] === 'add_berita' || $_POST['action'] === 'edit_berita') {
         $judul = sanitize($_POST['judul'] ?? '');
         $kutipan = sanitize($_POST['kutipan'] ?? '');
-        $isi = trim($_POST['isi'] ?? ''); // Preserve HTML content
+        $isi_raw = trim($_POST['isi'] ?? '');
+        // Sanitasi HTML berbahaya (script, iframe, event handler, javascript: URI)
+        $isi = strip_tags($isi_raw, '<p><br><b><strong><i><em><u><s><ul><ol><li><a><img><h1><h2><h3><h4><h5><h6><blockquote><pre><code><hr><span><div>');
+        $isi = preg_replace('/\son[a-z]+\s*=\s*(["\']).*?\1/is', '', $isi);
+        $isi = preg_replace('/\son[a-z]+\s*=\s*[^\s>]+/is', '', $isi);
+        $isi = preg_replace('/javascript\s*:/i', '', $isi);
         
         if (!empty($judul) && !empty($kutipan) && !empty($isi)) {
             $gambar_name = null;
@@ -688,6 +701,7 @@ include __DIR__ . '/includes/head.php';
             <!-- Modal Scrollable Body -->
             <div class="p-6 sm:p-8 overflow-y-auto custom-scrollbar flex-grow space-y-6">
                 <form id="form-berita" action="berita.php" method="POST" enctype="multipart/form-data" class="space-y-6" onsubmit="return handleFormSubmit(this)">
+                    <input type="hidden" name="csrf_token" value="<?= generate_csrf_token() ?>">
                     <input type="hidden" name="action" id="form-action" value="<?= $edit_mode ? 'edit_berita' : 'add_berita' ?>">
                     <input type="hidden" name="id" id="form-id" value="<?= $edit_data['id'] ?>">
 
