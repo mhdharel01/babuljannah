@@ -122,6 +122,7 @@ if (!function_exists('get_storage_url')) {
     }
     </script>
     <!-- Favicon -->
+    <link rel="shortcut icon" href="favicon.ico">
     <link rel="icon" type="image/webp" href="assets/images/DESAIG%20LOGO%20BABUL%20JANNAH.webp">
     <link rel="apple-touch-icon" href="assets/images/DESAIG%20LOGO%20BABUL%20JANNAH.webp">
 
